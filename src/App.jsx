@@ -2,7 +2,8 @@ import { BrowserRouter, Routes, Route} from "react-router-dom";
 import Login from "./pages/Login";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
-
+import PropertyDetails from "./pages/PropertyDetails";
+import Properties from "./pages/Properties";
 
 function App() {
   return(
@@ -10,7 +11,8 @@ function App() {
       <Navbar/>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/properties" element={<h1>Properties Page</h1>} />
+        <Route path="/properties" element={<Properties />} />
+        <Route path="/property/:id" element={<PropertyDetails />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<h1>Register Page</h1>} />
       </Routes>
