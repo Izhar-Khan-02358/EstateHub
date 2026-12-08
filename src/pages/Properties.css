@@ -70,16 +70,3 @@
 .property-info button:hover {
     background-color: #116638;
 }
-
-.property-card {
-    padding: 0;
-    height: auto;
-}
-
-.property-card img {
-    margin: 0;
-}
-
-.property-info {
-    padding: 20px;
-}

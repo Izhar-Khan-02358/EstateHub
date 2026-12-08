@@ -10,7 +10,7 @@ function PropertyDetails() {
             return( <h1>Property not found.</h1>)
     }else{
         return(
-            <div className="property-info">
+            <div className="property-details">
                 <img src={property.image} alt={property.name} />
                 <h3>{property.name}</h3>
                 <p>{property.location}</p>
