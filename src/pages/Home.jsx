@@ -1,19 +1,25 @@
-
 import "./Home.css";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import PropertyCard from "../components/Propertycard";
-import { properties } from "../data/properties";
 
 function Home() {
     const [location, setLocation] = useState("");
     const [propertyType, setPropertyType] = useState("");
     const [searched, setSearched] = useState(false);
+    const [backendProperties, setBackendProperties] = useState([]);
+
+    useEffect(() => {
+        fetch("http://localhost:5000/api/properties")
+            .then((response) => response.json())
+            .then((data) => setBackendProperties(data))
+            .catch((error) => console.log(error));
+    }, []);
 
     function handleSearch() {
         setSearched(true);
     }
 
-    const filteredProperties = properties.filter((property) => {
+    const filteredProperties = backendProperties.filter((property) => {
         const matchesLocation =
             location.trim() === "" ||
             property.location.toLowerCase().includes(location.trim().toLowerCase());
@@ -24,7 +30,7 @@ function Home() {
         return matchesLocation && matchesType;
     });
 
-    const displayedProperties = searched? filteredProperties : properties;
+    const displayedProperties = searched ? filteredProperties : backendProperties;
 
     return (
         <div className="home">
