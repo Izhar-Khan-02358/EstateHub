@@ -3,37 +3,33 @@ require("dotenv").config();
 const connectDB = require("./config/db");
 const cors = require("cors");
 const express = require("express");
-const Property = require("./models/Property");
+const propertyRoutes = require("./routes/propertyRoutes");
 
 const app = express();
+
+// Middleware
 app.use(cors());
 app.use(express.json());
 
+// Property routes
+app.use("/api/properties", propertyRoutes);
+
+// Home route
 app.get("/", (req, res) => {
     res.send("Welcome to EstateHub Backend!");
 });
 
-
-
-app.get("/api/properties", async (req, res) => {
-    try {
-        const properties = await Property.find();
-        res.json(properties);
-    } catch (error) {
-        res.status(500).json({
-            message: "Error fetching properties",
-            error: error.message
-        });
-    }
-});
-
-
+// Test route
 app.get("/api/test", (req, res) => {
-    res.json({ message: "React can communicate with Express!" });
+    res.json({
+        message: "React can communicate with Express!"
+    });
 });
 
+// Server configuration
 const PORT = process.env.PORT || 5000;
 
+// Connect database and start server
 const startServer = async () => {
     await connectDB();
 

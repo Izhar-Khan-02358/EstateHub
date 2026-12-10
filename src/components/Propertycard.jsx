@@ -1,8 +1,17 @@
+
 import { useNavigate } from "react-router-dom";
 
-function PropertyCard({ id, name, location, price, type,description, image }) {
+function PropertyCard({ id, name, location, price, type, description, image }) {
     const navigate = useNavigate();
-    return(
+
+    console.log("PropertyCard received ID:", id);
+
+    const handleViewDetails = () => {
+        console.log("ID on button click:", id);
+        navigate(`/property/${id}`);
+    };
+
+    return (
         <div className="property-card">
             <img src={image} alt={name} />
 
@@ -11,12 +20,13 @@ function PropertyCard({ id, name, location, price, type,description, image }) {
                 <p>Location: {location}</p>
                 <h4>₹{price}</h4>
                 <p>Type: {type}</p>
-                <button onClick={() => navigate(`/property/${id}`)}>
+
+                <button onClick={handleViewDetails}>
                     View Details
                 </button>
             </div>
         </div>
-    )
+    );
 }
 
 export default PropertyCard;

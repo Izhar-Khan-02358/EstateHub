@@ -8,7 +8,11 @@ function Properties() {
     useEffect(() => {
         fetch("http://localhost:5000/api/properties")
             .then((response) => response.json())
-            .then((data) => setBackendProperties(data))
+            .then((data) => {
+                console.log("API Response:", data);
+
+                setBackendProperties(data);
+            })
             .catch((error) => console.log(error));
     }, []);
 
@@ -18,18 +22,23 @@ function Properties() {
 
             <div className="property-list">
                 {backendProperties.length > 0 ? (
-                    backendProperties.map((property) => (
-                        <PropertyCard
-                            key={property.id}
-                            id={property.id}
-                            name={property.name}
-                            location={property.location}
-                            price={property.price}
-                            type={property.type}
-                            description={property.description}
-                            image={property.image}
-                        />
-                    ))
+                    backendProperties.map((property) => {
+                        console.log("Property object:", property);
+                        console.log("Property ID:", property._id);
+
+                        return (
+                            <PropertyCard
+                                key={property._id}
+                                id={property._id}
+                                name={property.name}
+                                location={property.location}
+                                price={property.price}
+                                type={property.type}
+                                description={property.description}
+                                image={property.image}
+                            />
+                        );
+                    })
                 ) : (
                     <h2>No properties available.</h2>
                 )}

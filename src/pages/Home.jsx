@@ -72,8 +72,8 @@ function Home() {
                 {displayedProperties.length > 0 ? (
                     displayedProperties.map((property) => (
                         <PropertyCard
-                            key={property.id}
-                            id={property.id}
+                            key={property._id}
+                            id={property._id}
                             name={property.name}
                             location={property.location}
                             price={property.price}

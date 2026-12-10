@@ -7,24 +7,29 @@ function PropertyDetails() {
     const navigate = useNavigate();
     const { id } = useParams();
 
-    const [backendProperties, setBackendProperties] = useState([]);
+    const [property, setProperty] = useState(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch("http://localhost:5000/api/properties")
-            .then((response) => response.json())
-            .then((data) => setBackendProperties(data))
-            .catch((error) => console.log(error))
+        fetch(`http://localhost:5000/api/properties/${id}`)
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error("Property not found");
+                }
+
+                return response.json();
+            })
+            .then((data) => setProperty(data))
+            .catch((error) => {
+                console.log(error);
+                setProperty(null);
+            })
             .finally(() => setLoading(false));
-    }, []);
+    }, [id]);
 
     if (loading) {
         return <h2>Loading property details...</h2>;
     }
-
-    const property = backendProperties.find(
-        (p) => p.id === Number(id)
-    );
 
     if (!property) {
         return <h1>Property not found.</h1>;
