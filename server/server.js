@@ -4,6 +4,7 @@ const connectDB = require("./config/db");
 const cors = require("cors");
 const express = require("express");
 const propertyRoutes = require("./routes/propertyRoutes");
+const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 
@@ -13,7 +14,7 @@ app.use(express.json());
 
 // Property routes
 app.use("/api/properties", propertyRoutes);
-
+app.use("/api/auth", authRoutes);
 // Home route
 app.get("/", (req, res) => {
     res.send("Welcome to EstateHub Backend!");
