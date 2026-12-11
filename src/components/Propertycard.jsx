@@ -1,31 +1,63 @@
-
 import { useNavigate } from "react-router-dom";
+import "./PropertyCard.css";
 
-function PropertyCard({ id, name, location, price, type, description, image }) {
+function PropertyCard({
+    id,
+    name,
+    location,
+    price,
+    type,
+    image,
+    bedrooms,
+    bathrooms,
+    areaSqFt,
+    isSaved = false,
+    onToggleFavourite
+}) {
     const navigate = useNavigate();
 
-    console.log("PropertyCard received ID:", id);
-
-    const handleViewDetails = () => {
-        console.log("ID on button click:", id);
-        navigate(`/property/${id}`);
-    };
+    const formattedPrice = Number(price).toLocaleString("en-IN");
 
     return (
-        <div className="property-card">
-            <img src={image} alt={name} />
+        <article className="property-card">
+            <div className="property-card-media">
+                <img src={image} alt={name} loading="lazy" />
+                <span className="property-type-badge">{type}</span>
+                {onToggleFavourite && (
+                    <button
+                        type="button"
+                        className={`fav-pill ${isSaved ? "saved" : ""}`}
+                        onClick={() => onToggleFavourite(id)}
+                        aria-label={isSaved ? "Remove from favourites" : "Save to favourites"}
+                        title={isSaved ? "Saved to favourites" : "Save to favourites"}
+                    >
+                        {isSaved ? "♥ Saved" : "♡ Save"}
+                    </button>
+                )}
+            </div>
 
             <div className="property-info">
+                <div className="property-price">₹{formattedPrice}</div>
                 <h3>{name}</h3>
-                <p>Location: {location}</p>
-                <h4>₹{price}</h4>
-                <p>Type: {type}</p>
+                <p className="property-location">{location}</p>
 
-                <button onClick={handleViewDetails}>
+                {(bedrooms > 0 || bathrooms > 0 || areaSqFt > 0) && (
+                    <div className="property-specs">
+                        {bedrooms > 0 && <span>{bedrooms} Beds</span>}
+                        {bathrooms > 0 && <span>{bathrooms} Baths</span>}
+                        {areaSqFt > 0 && <span>{areaSqFt} sq.ft</span>}
+                    </div>
+                )}
+
+                <button
+                    type="button"
+                    className="property-details-btn"
+                    onClick={() => navigate(`/property/${id}`)}
+                >
                     View Details
                 </button>
             </div>
-        </div>
+        </article>
     );
 }
 

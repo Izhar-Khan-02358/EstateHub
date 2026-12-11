@@ -9,7 +9,9 @@ const userSchema = new mongoose.Schema({
     email: {
         type: String,
         required: true,
-        unique: true
+        unique: true,
+        lowercase: true,
+        trim: true
     },
     password: {
         type: String,
@@ -19,7 +21,11 @@ const userSchema = new mongoose.Schema({
         type: String,
         enum: ["seller", "buyer"],
         required: true
-    }
-});
+    },
+    favourites: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Property"
+    }]
+}, { timestamps: true });
 
 module.exports = mongoose.model("User", userSchema);

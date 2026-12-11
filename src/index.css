@@ -1,3 +1,23 @@
+:root {
+  --navy: #0f2342;
+  --navy-light: #1b365d;
+  --gold: #d4a037;
+  --gold-soft: #fdf6e7;
+  --emerald: #0f8b5d;
+  --emerald-dark: #0b6b47;
+  --bg: #f6f8fb;
+  --surface: #ffffff;
+  --text: #14213d;
+  --muted: #5c6b80;
+  --border: #e3e8ef;
+  --danger: #d92d20;
+  --shadow-sm: 0 2px 8px rgba(15, 35, 66, 0.05);
+  --shadow-md: 0 10px 30px rgba(15, 35, 66, 0.08);
+  --shadow-lg: 0 20px 45px rgba(15, 35, 66, 0.12);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+}
 
 * {
   margin: 0;
@@ -6,7 +26,40 @@
 }
 
 body {
-  font-family: Arial, sans-serif;
-  background-color: #f5f7fa;
-  color: #172b4d;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 16px;
+  }
 }
