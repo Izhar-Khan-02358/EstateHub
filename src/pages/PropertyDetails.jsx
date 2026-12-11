@@ -12,7 +12,8 @@ function PropertyDetails() {
     const { user } = useAuth();
 
     const [property, setProperty] = useState(null);
-    const [activeImage, setActiveImage] = useState("");
+    const [activeIndex, setActiveIndex] = useState(0);
+    const [lightboxOpen, setLightboxOpen] = useState(false);
     const [loading, setLoading] = useState(true);
 
     const [isSaved, setIsSaved] = useState(false);
@@ -27,12 +28,28 @@ function PropertyDetails() {
         apiRequest(`/properties/${id}`)
             .then((data) => {
                 setProperty(data);
-                const firstImg = data.images?.length ? data.images[0] : data.image;
-                setActiveImage(firstImg);
+                setActiveIndex(0);
             })
             .catch(() => setProperty(null))
             .finally(() => setLoading(false));
     }, [id]);
+
+    const gallery = property
+        ? (property.images?.length ? property.images : [property.image]).filter(Boolean)
+        : [];
+
+    useEffect(() => {
+        if (!lightboxOpen || gallery.length === 0) return;
+
+        const handleKeyDown = (e) => {
+            if (e.key === "Escape") setLightboxOpen(false);
+            if (e.key === "ArrowRight") setActiveIndex((i) => (i + 1) % gallery.length);
+            if (e.key === "ArrowLeft") setActiveIndex((i) => (i - 1 + gallery.length) % gallery.length);
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [lightboxOpen, gallery.length]);
 
     useEffect(() => {
         if (user?.role !== "buyer") {
@@ -104,9 +121,20 @@ function PropertyDetails() {
         );
     }
 
-    const gallery = property.images?.length ? property.images : [property.image];
     const displayAddress = getPropertyAddress(property);
     const coords = getPropertyCoordinates(property);
+    const safeIndex = activeIndex < gallery.length ? activeIndex : 0;
+    const activeImage = gallery[safeIndex] || property.image;
+
+    const handlePrevImage = (e) => {
+        e.stopPropagation();
+        setActiveIndex((i) => (i - 1 + gallery.length) % gallery.length);
+    };
+
+    const handleNextImage = (e) => {
+        e.stopPropagation();
+        setActiveIndex((i) => (i + 1) % gallery.length);
+    };
 
     return (
         <div className="property-details-page container">
@@ -116,25 +144,61 @@ function PropertyDetails() {
 
             <div className="details-layout">
                 <div className="details-main">
-                    <div className="gallery-hero">
-                        <img src={activeImage || property.image} alt={property.name} />
-                        <span className="details-type-badge">{property.type}</span>
-                    </div>
+                    <div className={`amazon-gallery ${gallery.length > 1 ? "has-thumbs" : ""}`}>
+                        {gallery.length > 1 && (
+                            <div className="gallery-thumbs-rail" aria-label="Property angles">
+                                {gallery.map((imgUrl, idx) => (
+                                    <button
+                                        key={imgUrl + idx}
+                                        type="button"
+                                        className={`thumb-btn ${safeIndex === idx ? "active" : ""}`}
+                                        onMouseEnter={() => setActiveIndex(idx)}
+                                        onClick={() => setActiveIndex(idx)}
+                                    >
+                                        <img src={imgUrl} alt={`${property.name} angle ${idx + 1}`} />
+                                    </button>
+                                ))}
+                            </div>
+                        )}
 
-                    {gallery.length > 1 && (
-                        <div className="gallery-thumbs">
-                            {gallery.map((imgUrl, idx) => (
-                                <button
-                                    key={imgUrl + idx}
-                                    type="button"
-                                    className={`thumb-btn ${activeImage === imgUrl ? "active" : ""}`}
-                                    onClick={() => setActiveImage(imgUrl)}
-                                >
-                                    <img src={imgUrl} alt={`${property.name} view ${idx + 1}`} />
-                                </button>
-                            ))}
+                        <div
+                            className="gallery-hero"
+                            onClick={() => setLightboxOpen(true)}
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") setLightboxOpen(true);
+                            }}
+                            title="Click to view fullscreen"
+                        >
+                            <img src={activeImage} alt={property.name} />
+                            <span className="details-type-badge">{property.type}</span>
+
+                            {gallery.length > 1 && (
+                                <>
+                                    <button
+                                        type="button"
+                                        className="gallery-arrow prev"
+                                        onClick={handlePrevImage}
+                                        aria-label="Previous photo"
+                                    >
+                                        &#8249;
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="gallery-arrow next"
+                                        onClick={handleNextImage}
+                                        aria-label="Next photo"
+                                    >
+                                        &#8250;
+                                    </button>
+                                    <span className="gallery-counter">
+                                        {safeIndex + 1} / {gallery.length} &bull; Click to expand
+                                    </span>
+                                </>
+                            )}
                         </div>
-                    )}
+                    </div>
 
                     <div className="details-header-row">
                         <div>
@@ -221,6 +285,7 @@ function PropertyDetails() {
                                 center={coords}
                                 properties={[property]}
                                 height="280px"
+                                showDetailsLink={false}
                             />
                         </div>
                     )}
@@ -300,6 +365,52 @@ function PropertyDetails() {
                     </div>
                 </aside>
             </div>
+
+            {lightboxOpen && (
+                <div
+                    className="lightbox-overlay"
+                    onClick={() => setLightboxOpen(false)}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Property photo gallery"
+                >
+                    <button
+                        type="button"
+                        className="lightbox-close"
+                        onClick={() => setLightboxOpen(false)}
+                        aria-label="Close gallery"
+                    >
+                        ✕
+                    </button>
+
+                    <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
+                        {gallery.length > 1 && (
+                            <button
+                                type="button"
+                                className="lightbox-arrow prev"
+                                onClick={handlePrevImage}
+                                aria-label="Previous photo"
+                            >
+                                &#8249;
+                            </button>
+                        )}
+                        <img src={activeImage} alt={`${property.name} fullscreen`} />
+                        {gallery.length > 1 && (
+                            <button
+                                type="button"
+                                className="lightbox-arrow next"
+                                onClick={handleNextImage}
+                                aria-label="Next photo"
+                            >
+                                &#8250;
+                            </button>
+                        )}
+                        <div className="lightbox-caption">
+                            {property.name} ({safeIndex + 1} of {gallery.length})
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

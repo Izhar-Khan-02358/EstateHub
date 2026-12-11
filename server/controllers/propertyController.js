@@ -2,6 +2,14 @@
 const Property = require("../models/Property");
 
 const ALLOWED_PROPERTY_TYPES = ["House", "Flat", "Land"];
+const ALLOWED_OCCUPANTS = [
+    "Anyone",
+    "Families",
+    "Bachelors",
+    "Working Professionals",
+    "Students",
+    "Seniors"
+];
 const MAX_RADIUS_KM = 100;
 
 const pickPropertyFields = (body) => {
@@ -57,6 +65,7 @@ const validateNearbyQuery = (query) => {
         latitude,
         radius = "5",
         type = "",
+        preferredOccupants = "",
         minPrice,
         maxPrice,
         sort = "nearest"
@@ -90,6 +99,10 @@ const validateNearbyQuery = (query) => {
         return { error: `Invalid property type. Allowed: ${ALLOWED_PROPERTY_TYPES.join(", ")}.` };
     }
 
+    if (preferredOccupants && !ALLOWED_OCCUPANTS.includes(preferredOccupants)) {
+        return { error: `Invalid occupancy preference. Allowed: ${ALLOWED_OCCUPANTS.join(", ")}.` };
+    }
+
     let minPriceNum;
     let maxPriceNum;
 
@@ -120,6 +133,7 @@ const validateNearbyQuery = (query) => {
         radiusKm,
         radiusMeters: radiusKm * 1000,
         type,
+        preferredOccupants,
         minPriceNum,
         maxPriceNum,
         sort: normalizedSort
@@ -135,6 +149,7 @@ exports.getProperties = async (req, res) => {
             search = "",
             location = "",
             type = "",
+            preferredOccupants = "",
             minPrice,
             maxPrice,
             sort = "newest",
@@ -143,10 +158,13 @@ exports.getProperties = async (req, res) => {
         } = req.query;
 
         const filter = {};
+        const andConditions = [];
 
         if (search.trim()) {
             const regex = new RegExp(search.trim(), "i");
-            filter.$or = [{ name: regex }, { address: regex }, { description: regex }];
+            andConditions.push({
+                $or: [{ name: regex }, { address: regex }, { description: regex }]
+            });
         }
 
         if (location.trim()) {
@@ -155,6 +173,20 @@ exports.getProperties = async (req, res) => {
 
         if (type.trim()) {
             filter.type = type.trim();
+        }
+
+        if (preferredOccupants.trim() && preferredOccupants.trim() !== "Anyone") {
+            andConditions.push({
+                $or: [
+                    { preferredOccupants: preferredOccupants.trim() },
+                    { preferredOccupants: "Anyone" },
+                    { preferredOccupants: { $exists: false } }
+                ]
+            });
+        }
+
+        if (andConditions.length > 0) {
+            filter.$and = andConditions;
         }
 
         if (minPrice !== undefined && minPrice !== "") {
@@ -216,7 +248,7 @@ exports.getNearbyProperties = async (req, res) => {
             });
         }
 
-        const { lng, lat, radiusMeters, type, minPriceNum, maxPriceNum, sort } = parsed;
+        const { lng, lat, radiusMeters, type, preferredOccupants, minPriceNum, maxPriceNum, sort } = parsed;
 
         const matchQuery = {
             "location.type": "Point",
@@ -225,6 +257,14 @@ exports.getNearbyProperties = async (req, res) => {
 
         if (type) {
             matchQuery.type = type;
+        }
+
+        if (preferredOccupants && preferredOccupants !== "Anyone") {
+            matchQuery.$or = [
+                { preferredOccupants },
+                { preferredOccupants: "Anyone" },
+                { preferredOccupants: { $exists: false } }
+            ];
         }
 
         if (minPriceNum !== undefined || maxPriceNum !== undefined) {

@@ -76,7 +76,7 @@ const propertySchema = new mongoose.Schema({
     },
     preferredOccupants: {
         type: String,
-        enum: ["Anyone", "Families", "Working Professionals", "Students", "Seniors"],
+        enum: ["Anyone", "Families", "Bachelors", "Working Professionals", "Students", "Seniors"],
         default: "Anyone"
     },
     furnishing: {

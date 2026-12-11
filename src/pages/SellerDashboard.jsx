@@ -23,8 +23,7 @@ const INITIAL_FORM = {
     communityType: "Gated Society",
     neighbourhoodDetails: "",
     description: "",
-    image: "",
-    extraImages: ""
+    images: [""]
 };
 
 function SellerDashboard() {
@@ -68,8 +67,12 @@ function SellerDashboard() {
     };
 
     const openEditForm = (property) => {
-        const extra = (property.images || []).filter((url) => url !== property.image).join(", ");
         const coords = getPropertyCoordinates(property);
+        const existingImages = property.images?.length
+            ? property.images
+            : property.image
+                ? [property.image]
+                : [""];
         setEditingId(property._id);
         setFormData({
             name: property.name,
@@ -89,8 +92,7 @@ function SellerDashboard() {
             communityType: property.communityType || "Gated Society",
             neighbourhoodDetails: property.neighbourhoodDetails || "",
             description: property.description,
-            image: property.image,
-            extraImages: extra
+            images: existingImages
         });
         setError("");
         setSuccess("");
@@ -122,17 +124,38 @@ function SellerDashboard() {
         );
     };
 
+    const handleImageChange = (index, value) => {
+        setFormData((prev) => {
+            const nextImages = [...prev.images];
+            nextImages[index] = value;
+            return { ...prev, images: nextImages };
+        });
+    };
+
+    const handleAddImageField = () => {
+        setFormData((prev) => ({
+            ...prev,
+            images: [...prev.images, ""]
+        }));
+    };
+
+    const handleRemoveImageField = (index) => {
+        setFormData((prev) => {
+            if (prev.images.length <= 1) return prev;
+            return {
+                ...prev,
+                images: prev.images.filter((_, idx) => idx !== index)
+            };
+        });
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
         setSuccess("");
 
-        const primaryImage = formData.image.trim();
-        const extraList = formData.extraImages
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean);
-        const images = primaryImage ? [primaryImage, ...extraList.filter((u) => u !== primaryImage)] : [];
+        const cleanedImages = [...new Set(formData.images.map((u) => u.trim()).filter(Boolean))];
+        const primaryImage = cleanedImages[0] || "";
 
         const lng = Number(formData.longitude);
         const lat = Number(formData.latitude);
@@ -172,7 +195,7 @@ function SellerDashboard() {
             neighbourhoodDetails: formData.neighbourhoodDetails.trim(),
             description: formData.description.trim(),
             image: primaryImage,
-            images
+            images: cleanedImages
         };
 
         if (
@@ -434,30 +457,50 @@ function SellerDashboard() {
                             </div>
 
                             <div className="form-field full-width">
-                                <label htmlFor="prop-image">Primary Image URL</label>
-                                <input
-                                    id="prop-image"
-                                    name="image"
-                                    type="url"
-                                    value={formData.image}
-                                    onChange={handleChange}
-                                    placeholder="https://images.unsplash.com/..."
-                                    required
-                                />
-                            </div>
+                                <div className="multi-image-header">
+                                    <label>Property Photos (Add multiple angles)</label>
+                                    <button
+                                        type="button"
+                                        className="add-photo-btn"
+                                        onClick={handleAddImageField}
+                                    >
+                                        + Add Another Photo
+                                    </button>
+                                </div>
 
-                            <div className="form-field full-width">
-                                <label htmlFor="prop-extra-images">
-                                    Additional Gallery Image URLs (optional, comma-separated)
-                                </label>
-                                <input
-                                    id="prop-extra-images"
-                                    name="extraImages"
-                                    type="text"
-                                    value={formData.extraImages}
-                                    onChange={handleChange}
-                                    placeholder="https://..., https://..."
-                                />
+                                <div className="multi-image-list">
+                                    {formData.images.map((imgUrl, index) => (
+                                        <div key={index} className="multi-image-row">
+                                            <div className="multi-image-preview">
+                                                {imgUrl.trim() ? (
+                                                    <img src={imgUrl.trim()} alt={`Preview ${index + 1}`} />
+                                                ) : (
+                                                    <span>#{index + 1}</span>
+                                                )}
+                                            </div>
+                                            <input
+                                                type="url"
+                                                value={imgUrl}
+                                                onChange={(e) => handleImageChange(index, e.target.value)}
+                                                placeholder={
+                                                    index === 0
+                                                        ? "Cover Photo URL (required)"
+                                                        : `Angle / Room Photo ${index + 1} URL`
+                                                }
+                                                required={index === 0}
+                                            />
+                                            {formData.images.length > 1 && (
+                                                <button
+                                                    type="button"
+                                                    className="remove-photo-btn"
+                                                    onClick={() => handleRemoveImageField(index)}
+                                                >
+                                                    Remove
+                                                </button>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
 
                             <div className="form-field full-width">
@@ -484,8 +527,9 @@ function SellerDashboard() {
                                     value={formData.preferredOccupants}
                                     onChange={handleChange}
                                 >
-                                    <option value="Anyone">Anyone</option>
+                                    <option value="Anyone">Anyone (No Preference)</option>
                                     <option value="Families">Families</option>
+                                    <option value="Bachelors">Bachelors</option>
                                     <option value="Working Professionals">Working Professionals</option>
                                     <option value="Students">Students</option>
                                     <option value="Seniors">Seniors</option>

@@ -57,7 +57,8 @@ function PropertyMap({
     radiusKm,
     properties = [],
     onSelectLocation,
-    height = "380px"
+    height = "380px",
+    showDetailsLink = true
 }) {
     const mapCenter = center ? [center.lat, center.lng] : [18.5204, 73.8567];
 
@@ -121,7 +122,9 @@ function PropertyMap({
                                             {property.distance} km away
                                         </span>
                                     )}
-                                    <Link to={`/property/${property._id}`}>View Details</Link>
+                                    {showDetailsLink && (
+                                        <Link to={`/property/${property._id}`}>View Details</Link>
+                                    )}
                                 </div>
                             </Popup>
                         </Marker>

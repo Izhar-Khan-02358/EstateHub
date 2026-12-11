@@ -25,6 +25,7 @@ function Properties() {
     const [search, setSearch] = useState(() => searchParams.get("search") || "");
     const [location, setLocation] = useState(() => searchParams.get("location") || "");
     const [type, setType] = useState(() => searchParams.get("type") || "");
+    const [preferredOccupants, setPreferredOccupants] = useState("");
     const [minPrice, setMinPrice] = useState("");
     const [maxPrice, setMaxPrice] = useState("");
     const [sort, setSort] = useState("newest");
@@ -54,6 +55,7 @@ function Properties() {
         if (search.trim()) params.set("search", search.trim());
         if (location.trim()) params.set("location", location.trim());
         if (type) params.set("type", type);
+        if (preferredOccupants) params.set("preferredOccupants", preferredOccupants);
         if (minPrice) params.set("minPrice", minPrice);
         if (maxPrice) params.set("maxPrice", maxPrice);
         params.set("sort", sort);
@@ -83,7 +85,7 @@ function Properties() {
         return () => {
             isCancelled = true;
         };
-    }, [mode, search, location, type, minPrice, maxPrice, sort, page]);
+    }, [mode, search, location, type, preferredOccupants, minPrice, maxPrice, sort, page]);
 
     // Fetch nearby geospatial properties
     useEffect(() => {
@@ -97,6 +99,7 @@ function Properties() {
             sort: nearbySort
         });
         if (type) params.set("type", type);
+        if (preferredOccupants) params.set("preferredOccupants", preferredOccupants);
         if (minPrice) params.set("minPrice", minPrice);
         if (maxPrice) params.set("maxPrice", maxPrice);
 
@@ -125,7 +128,7 @@ function Properties() {
         return () => {
             isCancelled = true;
         };
-    }, [mode, geoLng, geoLat, radius, type, minPrice, maxPrice, nearbySort, nearbyTrigger]);
+    }, [mode, geoLng, geoLat, radius, type, preferredOccupants, minPrice, maxPrice, nearbySort, nearbyTrigger]);
 
     useEffect(() => {
         if (user?.role !== "buyer") {
@@ -215,6 +218,7 @@ function Properties() {
         setSearch("");
         setLocation("");
         setType("");
+        setPreferredOccupants("");
         setMinPrice("");
         setMaxPrice("");
         setSort("newest");
@@ -300,6 +304,21 @@ function Properties() {
                         <option value="House">House</option>
                         <option value="Flat">Flat</option>
                         <option value="Land">Land</option>
+                    </select>
+                    <select
+                        value={preferredOccupants}
+                        onChange={(e) => {
+                            setPreferredOccupants(e.target.value);
+                            setPage(1);
+                        }}
+                        aria-label="Occupancy Preference"
+                    >
+                        <option value="">Any Preference</option>
+                        <option value="Families">Families</option>
+                        <option value="Bachelors">Bachelors</option>
+                        <option value="Working Professionals">Working Professionals</option>
+                        <option value="Students">Students</option>
+                        <option value="Seniors">Seniors</option>
                     </select>
                     <input
                         type="number"
@@ -411,6 +430,21 @@ function Properties() {
                                 <option value="House">House</option>
                                 <option value="Flat">Flat</option>
                                 <option value="Land">Land</option>
+                            </select>
+                        </div>
+                        <div className="nearby-field">
+                            <label htmlFor="geo-preference">Preference</label>
+                            <select
+                                id="geo-preference"
+                                value={preferredOccupants}
+                                onChange={(e) => setPreferredOccupants(e.target.value)}
+                            >
+                                <option value="">Any Preference</option>
+                                <option value="Families">Families</option>
+                                <option value="Bachelors">Bachelors</option>
+                                <option value="Working Professionals">Working Professionals</option>
+                                <option value="Students">Students</option>
+                                <option value="Seniors">Seniors</option>
                             </select>
                         </div>
                         <div className="nearby-field">

@@ -128,6 +128,78 @@
     color: var(--navy);
 }
 
+.multi-image-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.add-photo-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--navy);
+    background: #ffffff;
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.add-photo-btn:hover {
+    background: #f0f5ff;
+}
+
+.multi-image-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.multi-image-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.multi-image-row input {
+    flex: 1;
+}
+
+.multi-image-preview {
+    width: 56px;
+    height: 42px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+}
+
+.multi-image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.remove-photo-btn {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #fecdca;
+    background: #fef3f2;
+    color: #b42318;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
 .form-field label {
     font-size: 14px;
     font-weight: 600;

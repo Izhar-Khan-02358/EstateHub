@@ -52,3 +52,22 @@ test("validateNearbyQuery converts valid km radius to meters and preserves filte
     assert.equal(res.type, "Flat");
     assert.equal(res.sort, "price_asc");
 });
+
+test("validateNearbyQuery validates preferredOccupants", () => {
+    const valid = validateNearbyQuery({
+        longitude: "73.8567",
+        latitude: "18.5204",
+        radius: "5",
+        preferredOccupants: "Bachelors"
+    });
+    assert.equal(valid.error, undefined);
+    assert.equal(valid.preferredOccupants, "Bachelors");
+
+    const invalid = validateNearbyQuery({
+        longitude: "73.8567",
+        latitude: "18.5204",
+        radius: "5",
+        preferredOccupants: "InvalidGroup"
+    });
+    assert.ok(invalid.error);
+});
