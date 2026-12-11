@@ -274,59 +274,6 @@
   color: var(--danger);
 }
 
-/* CTA */
-.cta-section {
-  padding: 56px 24px 0;
-}
-
-.cta-banner {
-  background: linear-gradient(135deg, var(--navy), var(--navy-light));
-  color: #ffffff;
-  border-radius: var(--radius-lg);
-  padding: 40px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  flex-wrap: wrap;
-  box-shadow: var(--shadow-md);
-}
-
-.cta-banner h2 {
-  font-size: 28px;
-  margin-bottom: 6px;
-}
-
-.cta-banner p {
-  color: #cbd5e1;
-  max-width: 520px;
-}
-
-.cta-actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.cta-btn-outline,
-.cta-btn-solid {
-  padding: 12px 22px;
-  border-radius: var(--radius-sm);
-  font-weight: 700;
-  font-size: 14px;
-  text-decoration: none;
-}
-
-.cta-btn-outline {
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  color: #ffffff;
-}
-
-.cta-btn-solid {
-  background: var(--gold);
-  color: var(--navy);
-}
-
 @media (max-width: 720px) {
   .search-box {
     flex-direction: column;

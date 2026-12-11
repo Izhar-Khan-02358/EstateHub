@@ -2,6 +2,8 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { apiRequest } from "../api/client";
 import { useAuth } from "../context/useAuth";
+import PropertyMap from "../components/PropertyMap";
+import { getPropertyAddress, getPropertyCoordinates } from "../utils/propertyFormat";
 import "./PropertyDetails.css";
 
 function PropertyDetails() {
@@ -103,6 +105,8 @@ function PropertyDetails() {
     }
 
     const gallery = property.images?.length ? property.images : [property.image];
+    const displayAddress = getPropertyAddress(property);
+    const coords = getPropertyCoordinates(property);
 
     return (
         <div className="property-details-page container">
@@ -135,7 +139,7 @@ function PropertyDetails() {
                     <div className="details-header-row">
                         <div>
                             <h1>{property.name}</h1>
-                            <p className="details-location">{property.location}</p>
+                            <p className="details-location">{displayAddress}</p>
                         </div>
                         <div className="details-price">
                             ₹{Number(property.price).toLocaleString("en-IN")}
@@ -206,9 +210,20 @@ function PropertyDetails() {
                         </div>
                         <p className="extra-notes">
                             {property.neighbourhoodDetails ||
-                                `Located in ${property.location} with convenient access to daily essentials, transit, and local amenities.`}
+                                `Located in ${displayAddress} with convenient access to daily essentials, transit, and local amenities.`}
                         </p>
                     </div>
+
+                    {coords && (
+                        <div className="details-extra-section">
+                            <h2>Property Location on Map</h2>
+                            <PropertyMap
+                                center={coords}
+                                properties={[property]}
+                                height="280px"
+                            />
+                        </div>
+                    )}
                 </div>
 
                 <aside className="details-sidebar">

@@ -4,7 +4,152 @@
 }
 
 .properties-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
     margin-bottom: 24px;
+}
+
+.mode-switcher {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    gap: 4px;
+}
+
+.mode-btn {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mode-btn.active {
+    background: var(--navy);
+    color: #ffffff;
+}
+
+.nearby-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.nearby-location-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.geo-btn {
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: var(--emerald);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.geo-btn:hover {
+    background: var(--emerald-dark);
+}
+
+.preset-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.preset-chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.preset-chip:hover {
+    background: #e5ebf3;
+}
+
+.geo-status {
+    font-size: 13px;
+    color: var(--navy-light);
+    background: #f0f5ff;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+}
+
+.nearby-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+
+.nearby-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nearby-field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.nearby-field input,
+.nearby-field select {
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.nearby-submit-btn {
+    padding: 10px 16px;
+    background: var(--navy);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.nearby-submit-btn:hover {
+    background: var(--navy-light);
+}
+
+.map-hint {
+    font-size: 12px;
+    color: var(--muted);
 }
 
 .properties-header h1 {

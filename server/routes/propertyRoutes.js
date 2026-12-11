@@ -4,6 +4,7 @@ const router = express.Router();
 
 const {
     getProperties,
+    getNearbyProperties,
     getMyProperties,
     getPropertyById,
     createProperty,
@@ -14,6 +15,9 @@ const { authMiddleware, authorizeRoles } = require("../middleware/authMiddleware
 
 // GET: Fetch all properties (Public)
 router.get("/", getProperties);
+
+// GET: Geospatial nearby search (Public — must come before /:id)
+router.get("/nearby", getNearbyProperties);
 
 // GET: Fetch logged-in seller's properties (Seller only — must come before /:id)
 router.get("/my", authMiddleware, authorizeRoles("seller"), getMyProperties);

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { apiRequest } from "../api/client";
 import { useAuth } from "../context/useAuth";
 import PropertyCard from "../components/Propertycard";
+import { getPropertyAddress } from "../utils/propertyFormat";
 import "./BuyerDashboard.css";
 
 function BuyerDashboard() {
@@ -79,7 +80,7 @@ function BuyerDashboard() {
                                 key={property._id}
                                 id={property._id}
                                 name={property.name}
-                                location={property.location}
+                                location={getPropertyAddress(property)}
                                 price={property.price}
                                 type={property.type}
                                 image={property.image}
@@ -113,7 +114,7 @@ function BuyerDashboard() {
                                     </span>
                                 </div>
                                 <p className="enquiry-meta">
-                                    {enquiry.property?.location} &bull; Seller:{" "}
+                                    {getPropertyAddress(enquiry.property)} &bull; Seller:{" "}
                                     {enquiry.seller?.name} ({enquiry.seller?.email})
                                 </p>
                                 <p className="enquiry-message">{enquiry.message}</p>

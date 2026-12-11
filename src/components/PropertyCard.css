@@ -90,6 +90,17 @@
     font-size: 14px;
 }
 
+.property-distance {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--emerald-dark);
+    background: #ecfdf3;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
 .property-specs {
     display: flex;
     flex-wrap: wrap;

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import PropertyCard from "../components/Propertycard";
 import { apiRequest } from "../api/client";
+import { getPropertyAddress } from "../utils/propertyFormat";
 import "./Home.css";
 
 function Home() {
@@ -152,7 +153,7 @@ function Home() {
                                 key={property._id}
                                 id={property._id}
                                 name={property.name}
-                                location={property.location}
+                                location={getPropertyAddress(property)}
                                 price={property.price}
                                 type={property.type}
                                 image={property.image}
@@ -165,27 +166,6 @@ function Home() {
                 ) : (
                     <p className="status-text">No properties available right now.</p>
                 )}
-            </section>
-
-            {/* How It Works & CTA */}
-            <section className="cta-section container">
-                <div className="cta-banner">
-                    <div>
-                        <h2>Ready to Buy or List a Property?</h2>
-                        <p>
-                            Create a free Buyer or Seller account in seconds and experience a cleaner
-                            way to navigate real estate.
-                        </p>
-                    </div>
-                    <div className="cta-actions">
-                        <Link to="/properties" className="cta-btn-outline">
-                            Browse Listings
-                        </Link>
-                        <Link to="/register" className="cta-btn-solid">
-                            Get Started Free
-                        </Link>
-                    </div>
-                </div>
             </section>
         </div>
     );

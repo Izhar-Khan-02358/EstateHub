@@ -11,6 +11,7 @@ function PropertyCard({
     bedrooms,
     bathrooms,
     areaSqFt,
+    distance,
     isSaved = false,
     onToggleFavourite
 }) {
@@ -40,6 +41,9 @@ function PropertyCard({
                 <div className="property-price">₹{formattedPrice}</div>
                 <h3>{name}</h3>
                 <p className="property-location">{location}</p>
+                {distance !== undefined && distance !== null && (
+                    <p className="property-distance">{distance} km away</p>
+                )}
 
                 {(bedrooms > 0 || bathrooms > 0 || areaSqFt > 0) && (
                     <div className="property-specs">

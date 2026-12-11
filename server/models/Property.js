@@ -6,9 +6,33 @@ const propertySchema = new mongoose.Schema({
         type: String,
         required: true
     },
-    location: {
+    address: {
         type: String,
-        required: true
+        required: true,
+        trim: true
+    },
+    location: {
+        type: {
+            type: String,
+            enum: ["Point"],
+            default: "Point"
+        },
+        coordinates: {
+            type: [Number],
+            required: true,
+            validate: {
+                validator: (coords) =>
+                    Array.isArray(coords) &&
+                    coords.length === 2 &&
+                    Number.isFinite(coords[0]) &&
+                    Number.isFinite(coords[1]) &&
+                    coords[0] >= -180 &&
+                    coords[0] <= 180 &&
+                    coords[1] >= -90 &&
+                    coords[1] <= 90,
+                message: "Coordinates must be [longitude, latitude] within valid ranges"
+            }
+        }
     },
     price: {
         type: Number,
@@ -86,5 +110,7 @@ const propertySchema = new mongoose.Schema({
         required: true
     }
 }, { timestamps: true });
+
+propertySchema.index({ location: "2dsphere" });
 
 module.exports = mongoose.model("Property", propertySchema);

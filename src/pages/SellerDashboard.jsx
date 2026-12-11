@@ -2,11 +2,14 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiRequest } from "../api/client";
 import { useAuth } from "../context/useAuth";
+import { getPropertyAddress, getPropertyCoordinates } from "../utils/propertyFormat";
 import "./SellerDashboard.css";
 
 const INITIAL_FORM = {
     name: "",
-    location: "",
+    address: "",
+    longitude: "",
+    latitude: "",
     price: "",
     type: "House",
     bedrooms: "3",
@@ -66,10 +69,13 @@ function SellerDashboard() {
 
     const openEditForm = (property) => {
         const extra = (property.images || []).filter((url) => url !== property.image).join(", ");
+        const coords = getPropertyCoordinates(property);
         setEditingId(property._id);
         setFormData({
             name: property.name,
-            location: property.location,
+            address: getPropertyAddress(property),
+            longitude: coords ? String(coords.lng) : "",
+            latitude: coords ? String(coords.lat) : "",
             price: String(property.price),
             type: property.type,
             bedrooms: String(property.bedrooms ?? 0),
@@ -97,6 +103,25 @@ function SellerDashboard() {
         setFormData(INITIAL_FORM);
     };
 
+    const handleUseCurrentLocation = () => {
+        if (!navigator.geolocation) {
+            setError("Geolocation is not supported by your browser.");
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                setFormData((prev) => ({
+                    ...prev,
+                    latitude: pos.coords.latitude.toFixed(6),
+                    longitude: pos.coords.longitude.toFixed(6)
+                }));
+            },
+            () => {
+                setError("Location permission denied. Please enter longitude and latitude manually.");
+            }
+        );
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
@@ -109,9 +134,30 @@ function SellerDashboard() {
             .filter(Boolean);
         const images = primaryImage ? [primaryImage, ...extraList.filter((u) => u !== primaryImage)] : [];
 
+        const lng = Number(formData.longitude);
+        const lat = Number(formData.latitude);
+
+        if (
+            formData.longitude === "" ||
+            formData.latitude === "" ||
+            !Number.isFinite(lng) ||
+            !Number.isFinite(lat) ||
+            lng < -180 ||
+            lng > 180 ||
+            lat < -90 ||
+            lat > 90
+        ) {
+            setError("Please enter valid longitude (-180 to 180) and latitude (-90 to 90) coordinates.");
+            return;
+        }
+
         const payload = {
             name: formData.name.trim(),
-            location: formData.location.trim(),
+            address: formData.address.trim(),
+            location: {
+                type: "Point",
+                coordinates: [lng, lat]
+            },
             price: Number(formData.price),
             type: formData.type,
             bedrooms: Math.max(0, Number(formData.bedrooms) || 0),
@@ -131,7 +177,7 @@ function SellerDashboard() {
 
         if (
             !payload.name ||
-            !payload.location ||
+            !payload.address ||
             !payload.description ||
             !payload.image ||
             Number.isNaN(payload.price) ||
@@ -253,14 +299,59 @@ function SellerDashboard() {
                             </div>
 
                             <div className="form-field">
-                                <label htmlFor="prop-location">Location</label>
+                                <label htmlFor="prop-address">City / Area Address</label>
                                 <input
-                                    id="prop-location"
-                                    name="location"
+                                    id="prop-address"
+                                    name="address"
                                     type="text"
-                                    value={formData.location}
+                                    value={formData.address}
                                     onChange={handleChange}
-                                    placeholder="Pune"
+                                    placeholder="Koregaon Park, Pune"
+                                    required
+                                />
+                            </div>
+
+                            <div className="form-field">
+                                <label htmlFor="prop-longitude">Longitude</label>
+                                <input
+                                    id="prop-longitude"
+                                    name="longitude"
+                                    type="number"
+                                    step="any"
+                                    value={formData.longitude}
+                                    onChange={handleChange}
+                                    placeholder="73.8937"
+                                    required
+                                />
+                            </div>
+
+                            <div className="form-field">
+                                <label htmlFor="prop-latitude">
+                                    Latitude{" "}
+                                    <button
+                                        type="button"
+                                        onClick={handleUseCurrentLocation}
+                                        style={{
+                                            marginLeft: "6px",
+                                            fontSize: "12px",
+                                            color: "var(--emerald)",
+                                            background: "none",
+                                            border: "none",
+                                            cursor: "pointer",
+                                            fontWeight: 700
+                                        }}
+                                    >
+                                        (Use Current)
+                                    </button>
+                                </label>
+                                <input
+                                    id="prop-latitude"
+                                    name="latitude"
+                                    type="number"
+                                    step="any"
+                                    value={formData.latitude}
+                                    onChange={handleChange}
+                                    placeholder="18.5362"
                                     required
                                 />
                             </div>
@@ -507,7 +598,7 @@ function SellerDashboard() {
                                 <div className="seller-property-body">
                                     <h3>{property.name}</h3>
                                     <p className="seller-property-meta">
-                                        {property.location} &bull; {property.type}
+                                        {getPropertyAddress(property)} &bull; {property.type}
                                     </p>
                                     <p className="seller-property-price">
                                         ₹{Number(property.price).toLocaleString("en-IN")}

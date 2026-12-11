@@ -8,7 +8,8 @@ const Property = require("./models/Property");
 const SEED_PROPERTIES = [
     {
         name: "Skyline Crest 3BHK Residence",
-        location: "Pune",
+        address: "Koregaon Park, Pune",
+        location: { type: "Point", coordinates: [73.8937, 18.5362] },
         price: 9200000,
         type: "Flat",
         bedrooms: 3,
@@ -24,7 +25,8 @@ const SEED_PROPERTIES = [
     },
     {
         name: "Emerald Courtyard Villa",
-        location: "Bengaluru",
+        address: "Whitefield, Bengaluru",
+        location: { type: "Point", coordinates: [77.7499, 12.9698] },
         price: 18500000,
         type: "House",
         bedrooms: 4,
@@ -39,7 +41,8 @@ const SEED_PROPERTIES = [
     },
     {
         name: "Marine Breeze Sea-View Flat",
-        location: "Mumbai",
+        address: "Bandra West, Mumbai",
+        location: { type: "Point", coordinates: [72.8295, 19.0596] },
         price: 24000000,
         type: "Flat",
         bedrooms: 3,
@@ -54,7 +57,8 @@ const SEED_PROPERTIES = [
     },
     {
         name: "Heritage Stone Bungalow",
-        location: "Jaipur",
+        address: "Vaishali Nagar, Jaipur",
+        location: { type: "Point", coordinates: [75.7478, 26.9124] },
         price: 11500000,
         type: "House",
         bedrooms: 4,
@@ -69,7 +73,8 @@ const SEED_PROPERTIES = [
     },
     {
         name: "Jubilee Hills Prime Plot",
-        location: "Hyderabad",
+        address: "Jubilee Hills, Hyderabad",
+        location: { type: "Point", coordinates: [78.4071, 17.4326] },
         price: 14500000,
         type: "Land",
         bedrooms: 0,
@@ -83,7 +88,8 @@ const SEED_PROPERTIES = [
     },
     {
         name: "Golf Course Executive Suite",
-        location: "Gurugram",
+        address: "Golf Course Ext. Rd, Gurugram",
+        location: { type: "Point", coordinates: [77.0815, 28.4195] },
         price: 13800000,
         type: "Flat",
         bedrooms: 3,
@@ -98,7 +104,8 @@ const SEED_PROPERTIES = [
     },
     {
         name: "Sahyadri Foothills Homestead",
-        location: "Pune",
+        address: "Mulshi, Pune",
+        location: { type: "Point", coordinates: [73.5136, 18.5011] },
         price: 5800000,
         type: "Land",
         bedrooms: 0,
@@ -112,7 +119,8 @@ const SEED_PROPERTIES = [
     },
     {
         name: "Indiranagar Duplex Home",
-        location: "Bengaluru",
+        address: "Indiranagar, Bengaluru",
+        location: { type: "Point", coordinates: [77.6412, 12.9784] },
         price: 15200000,
         type: "House",
         bedrooms: 3,
@@ -127,7 +135,8 @@ const SEED_PROPERTIES = [
     },
     {
         name: "Backwater Haven 2BHK Flat",
-        location: "Kochi",
+        address: "Marine Drive, Kochi",
+        location: { type: "Point", coordinates: [76.2753, 9.9772] },
         price: 6400000,
         type: "Flat",
         bedrooms: 2,
@@ -176,7 +185,7 @@ async function seed() {
 
     let addedCount = 0;
     for (const item of SEED_PROPERTIES) {
-        const exists = await Property.findOne({ name: item.name, location: item.location });
+        const exists = await Property.findOne({ name: item.name, address: item.address });
         if (!exists) {
             await Property.create({
                 ...item,

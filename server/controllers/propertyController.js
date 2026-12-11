@@ -1,9 +1,13 @@
 
 const Property = require("../models/Property");
 
+const ALLOWED_PROPERTY_TYPES = ["House", "Flat", "Land"];
+const MAX_RADIUS_KM = 100;
+
 const pickPropertyFields = (body) => {
     const allowedFields = [
         "name",
+        "address",
         "location",
         "price",
         "type",
@@ -29,8 +33,100 @@ const pickPropertyFields = (body) => {
         }
     }
 
+    if (
+        !updates.location &&
+        body.longitude !== undefined &&
+        body.latitude !== undefined
+    ) {
+        const lng = Number(body.longitude);
+        const lat = Number(body.latitude);
+        if (Number.isFinite(lng) && Number.isFinite(lat)) {
+            updates.location = {
+                type: "Point",
+                coordinates: [lng, lat]
+            };
+        }
+    }
+
     return updates;
 };
+
+const validateNearbyQuery = (query) => {
+    const {
+        longitude,
+        latitude,
+        radius = "5",
+        type = "",
+        minPrice,
+        maxPrice,
+        sort = "nearest"
+    } = query;
+
+    if (longitude === undefined || latitude === undefined || longitude === "" || latitude === "") {
+        return { error: "Both longitude and latitude are required." };
+    }
+
+    const lng = Number(longitude);
+    const lat = Number(latitude);
+
+    if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
+        return { error: "Invalid longitude. Must be a number between -180 and 180." };
+    }
+
+    if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+        return { error: "Invalid latitude. Must be a number between -90 and 90." };
+    }
+
+    const radiusKm = Number(radius);
+    if (!Number.isFinite(radiusKm) || radiusKm <= 0) {
+        return { error: "Radius must be a positive number in kilometers." };
+    }
+
+    if (radiusKm > MAX_RADIUS_KM) {
+        return { error: `Radius cannot exceed ${MAX_RADIUS_KM} km.` };
+    }
+
+    if (type && !ALLOWED_PROPERTY_TYPES.includes(type)) {
+        return { error: `Invalid property type. Allowed: ${ALLOWED_PROPERTY_TYPES.join(", ")}.` };
+    }
+
+    let minPriceNum;
+    let maxPriceNum;
+
+    if (minPrice !== undefined && minPrice !== "") {
+        minPriceNum = Number(minPrice);
+        if (!Number.isFinite(minPriceNum) || minPriceNum < 0) {
+            return { error: "minPrice must be a non-negative number." };
+        }
+    }
+
+    if (maxPrice !== undefined && maxPrice !== "") {
+        maxPriceNum = Number(maxPrice);
+        if (!Number.isFinite(maxPriceNum) || maxPriceNum < 0) {
+            return { error: "maxPrice must be a non-negative number." };
+        }
+    }
+
+    if (minPriceNum !== undefined && maxPriceNum !== undefined && minPriceNum > maxPriceNum) {
+        return { error: "minPrice cannot be greater than maxPrice." };
+    }
+
+    const allowedSorts = ["nearest", "price_asc", "price_desc"];
+    const normalizedSort = allowedSorts.includes(sort) ? sort : "nearest";
+
+    return {
+        lng,
+        lat,
+        radiusKm,
+        radiusMeters: radiusKm * 1000,
+        type,
+        minPriceNum,
+        maxPriceNum,
+        sort: normalizedSort
+    };
+};
+
+exports.validateNearbyQuery = validateNearbyQuery;
 
 // GET: Fetch all properties (with search, filter, sort, pagination)
 exports.getProperties = async (req, res) => {
@@ -50,11 +146,11 @@ exports.getProperties = async (req, res) => {
 
         if (search.trim()) {
             const regex = new RegExp(search.trim(), "i");
-            filter.$or = [{ name: regex }, { location: regex }, { description: regex }];
+            filter.$or = [{ name: regex }, { address: regex }, { description: regex }];
         }
 
         if (location.trim()) {
-            filter.location = new RegExp(location.trim(), "i");
+            filter.address = new RegExp(location.trim(), "i");
         }
 
         if (type.trim()) {
@@ -105,6 +201,82 @@ exports.getProperties = async (req, res) => {
         res.status(500).json({
             message: "Error fetching properties",
             error: error.message
+        });
+    }
+};
+
+// GET: Geospatial nearby property search using MongoDB $geoNear
+exports.getNearbyProperties = async (req, res) => {
+    try {
+        const parsed = validateNearbyQuery(req.query);
+        if (parsed.error) {
+            return res.status(400).json({
+                success: false,
+                message: parsed.error
+            });
+        }
+
+        const { lng, lat, radiusMeters, type, minPriceNum, maxPriceNum, sort } = parsed;
+
+        const matchQuery = {
+            "location.type": "Point",
+            "location.coordinates": { $exists: true, $type: "array" }
+        };
+
+        if (type) {
+            matchQuery.type = type;
+        }
+
+        if (minPriceNum !== undefined || maxPriceNum !== undefined) {
+            matchQuery.price = {};
+            if (minPriceNum !== undefined) matchQuery.price.$gte = minPriceNum;
+            if (maxPriceNum !== undefined) matchQuery.price.$lte = maxPriceNum;
+        }
+
+        const sortStage =
+            sort === "price_asc"
+                ? { price: 1, distance: 1 }
+                : sort === "price_desc"
+                    ? { price: -1, distance: 1 }
+                    : { distance: 1 };
+
+        const pipeline = [
+            {
+                $geoNear: {
+                    near: { type: "Point", coordinates: [lng, lat] },
+                    distanceField: "distanceMeters",
+                    maxDistance: radiusMeters,
+                    spherical: true,
+                    query: matchQuery
+                }
+            },
+            {
+                $addFields: {
+                    distance: { $round: [{ $divide: ["$distanceMeters", 1000] }, 2] }
+                }
+            },
+            {
+                $sort: sortStage
+            },
+            {
+                $project: {
+                    distanceMeters: 0,
+                    __v: 0
+                }
+            }
+        ];
+
+        const properties = await Property.aggregate(pipeline);
+
+        res.json({
+            success: true,
+            count: properties.length,
+            properties
+        });
+    } catch {
+        res.status(500).json({
+            success: false,
+            message: "Unable to perform nearby property search right now."
         });
     }
 };
