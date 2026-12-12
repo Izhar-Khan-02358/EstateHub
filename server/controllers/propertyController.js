@@ -31,7 +31,8 @@ const pickPropertyFields = (body) => {
         "petPolicy",
         "houseNotes",
         "communityType",
-        "neighbourhoodDetails"
+        "neighbourhoodDetails",
+        "sellerPhone"
     ];
     const updates = {};
 
@@ -216,7 +217,7 @@ exports.getProperties = async (req, res) => {
 
         const [properties, total] = await Promise.all([
             Property.find(filter)
-                .populate("seller", "name email")
+                .populate("seller", "name email phone")
                 .sort(sortBy)
                 .skip(skip)
                 .limit(limitNum),
@@ -339,7 +340,7 @@ exports.getMyProperties = async (req, res) => {
 exports.getPropertyById = async (req, res) => {
     try {
         const property = await Property.findById(req.params.id)
-            .populate("seller", "name email");
+            .populate("seller", "name email phone");
 
         if (!property) {
             return res.status(404).json({

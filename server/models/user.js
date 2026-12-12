@@ -6,6 +6,11 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    phone: {
+        type: String,
+        default: "",
+        trim: true
+    },
     email: {
         type: String,
         required: true,

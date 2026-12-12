@@ -10,6 +10,7 @@ function Register() {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [phone, setPhone] = useState("");
     const [role, setRole] = useState("buyer");
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
@@ -34,6 +35,7 @@ function Register() {
                 name: name.trim(),
                 email: email.trim(),
                 password,
+                phone: phone.trim(),
                 role
             });
             navigate(newUser.role === "seller" ? "/seller/dashboard" : "/buyer/dashboard", {
@@ -111,6 +113,19 @@ function Register() {
                             placeholder="At least 6 characters"
                             minLength={6}
                             required
+                        />
+                    </div>
+
+                    <div className="auth-field">
+                        <label htmlFor="register-phone">
+                            Phone Number {role === "seller" ? "(shown on your listings)" : "(optional)"}
+                        </label>
+                        <input
+                            id="register-phone"
+                            type="tel"
+                            value={phone}
+                            onChange={(e) => setPhone(e.target.value)}
+                            placeholder="+91 98765 43210"
                         />
                     </div>
 

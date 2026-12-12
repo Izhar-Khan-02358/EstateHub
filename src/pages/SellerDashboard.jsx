@@ -22,6 +22,7 @@ const INITIAL_FORM = {
     houseNotes: "",
     communityType: "Gated Society",
     neighbourhoodDetails: "",
+    sellerPhone: "",
     description: "",
     images: [""]
 };
@@ -91,6 +92,7 @@ function SellerDashboard() {
             houseNotes: property.houseNotes || "",
             communityType: property.communityType || "Gated Society",
             neighbourhoodDetails: property.neighbourhoodDetails || "",
+            sellerPhone: property.sellerPhone || "",
             description: property.description,
             images: existingImages
         });
@@ -193,6 +195,7 @@ function SellerDashboard() {
             houseNotes: formData.houseNotes.trim(),
             communityType: formData.communityType,
             neighbourhoodDetails: formData.neighbourhoodDetails.trim(),
+            sellerPhone: formData.sellerPhone.trim(),
             description: formData.description.trim(),
             image: primaryImage,
             images: cleanedImages
@@ -594,6 +597,20 @@ function SellerDashboard() {
                                     <option value="Township">Township</option>
                                     <option value="Mixed-Use Area">Mixed-Use Area</option>
                                 </select>
+                            </div>
+
+                            <div className="form-field">
+                                <label htmlFor="prop-seller-phone">
+                                    Seller Contact Phone (optional)
+                                </label>
+                                <input
+                                    id="prop-seller-phone"
+                                    name="sellerPhone"
+                                    type="tel"
+                                    value={formData.sellerPhone}
+                                    onChange={handleChange}
+                                    placeholder="+91 98765 43210"
+                                />
                             </div>
 
                             <div className="form-field full-width">

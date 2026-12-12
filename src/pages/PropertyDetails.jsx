@@ -292,11 +292,19 @@ function PropertyDetails() {
                 </div>
 
                 <aside className="details-sidebar">
-                    {property.seller && (
+                    {(property.seller || property.sellerPhone) && (
                         <div className="sidebar-card seller-card">
                             <span className="sidebar-label">Listed By</span>
-                            <h3>{property.seller.name}</h3>
-                            <p>{property.seller.email}</p>
+                            {property.seller?.name && <h3>{property.seller.name}</h3>}
+                            {property.seller?.email && <p>{property.seller.email}</p>}
+                            {(property.sellerPhone || property.seller?.phone) && (
+                                <a
+                                    className="seller-phone-link"
+                                    href={`tel:${property.sellerPhone || property.seller.phone}`}
+                                >
+                                    {property.sellerPhone || property.seller.phone}
+                                </a>
+                            )}
                         </div>
                     )}
 

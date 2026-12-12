@@ -104,6 +104,11 @@ const propertySchema = new mongoose.Schema({
         default: "",
         trim: true
     },
+    sellerPhone: {
+        type: String,
+        default: "",
+        trim: true
+    },
     seller: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
